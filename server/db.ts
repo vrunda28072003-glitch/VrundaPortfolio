@@ -1,0 +1,17 @@
+import mongoose from 'mongoose';
+
+export async function connectDB() {
+  try {
+    const mongoURI = process.env.MONGODB_URI;
+    if (!mongoURI) {
+      console.warn("MONGODB_URI environment variable is not defined. Skipping MongoDB connection.");
+      return;
+    }
+
+    await mongoose.connect(mongoURI);
+    console.log('MongoDB connected successfully');
+  } catch (error) {
+    console.error('MongoDB connection error:', error);
+    process.exit(1);
+  }
+}

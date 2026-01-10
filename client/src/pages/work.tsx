@@ -1,170 +1,57 @@
 import { motion } from "framer-motion";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Link } from "wouter";
+import { useQuery } from "@tanstack/react-query";
+import { Loader2 } from "lucide-react";
 import communicationCollage from "@assets/IMG-20250730-WA0182_1753946886348.jpg";
-import nightShiftPoster from "@assets/poster_1753948710814.jpeg";
-import writingImage1 from "@assets/IMG-20250730-WA0181_1753946886344.jpg";
-import writingImage2 from "@assets/IMG-20250730-WA0183_1753946886349.jpg";
-import writingImage3 from "@assets/IMG-20250730-WA0185_1753946886350.jpg";
-import keepItInMindImage from "@assets/WhatsApp Image 2025-07-31 at 18.58.48_efd197d1_1753968750819.jpg";
-import surrealHandImage from "@assets/WhatsApp Image 2025-07-31 at 18.58.50_7aac5522_1753968750882.jpg";
-import artComfortImage from "@assets/WhatsApp Image 2025-07-31 at 18.58.49_0f453904_1753968750897.jpg";
 
-const workCategories = [
-  {
-    title: "SHORT FILM",
-    description: "\"The Night Shift\" was a group collaboration for a college project. I wrote the script and co-directed the film with my peers. Neo-noir was the allotted genre and we hoped to do justice to it.",
-    projects: [
-      {
-        title: "The Night Shift",
-        videoUrl: "https://youtu.be/mfqwNWA2X1A?si=oLHD2mGSp8sm07i7",
-        thumbnail: nightShiftPoster,
-        type: "video"
-      }
-    ]
-  },
-  {
-    title: "YOUTUBE SCRIPTS FOR KOTAK 811",
-    description: "During my tenure as a Copywriting Trainee at Schbang, I had the opportunity to work on various projects, including creating content for Kotak 811. I was responsible for writing scripts for several of their campaigns. This experience allowed me to develop my scriptwriting skills and contribute to impactful brand storytelling.",
-    projects: [
-      {
-        title: "Kotak 811 Campaign Script 1",
-        videoUrl: "https://youtu.be/CY3zOtCc7ls?si=HBOcuirosm20prg2",
-        thumbnail: "https://img.youtube.com/vi/CY3zOtCc7ls/maxresdefault.jpg",
-        type: "video"
-      },
-      {
-        title: "Kotak 811 Campaign Script 2", 
-        videoUrl: "https://youtu.be/t-p6X6FNwQQ?si=Arf1OLr3OywQRdzD",
-        thumbnail: "https://img.youtube.com/vi/t-p6X6FNwQQ/maxresdefault.jpg",
-        type: "video"
-      },
-      {
-        title: "Kotak 811 Campaign Script 3",
-        videoUrl: "https://youtu.be/wvrjm0n_j7w?si=3NBuDPSelghjXWkr", 
-        thumbnail: "https://img.youtube.com/vi/wvrjm0n_j7w/maxresdefault.jpg",
-        type: "video"
-      }
-    ]
-  },
+// Interface for API response
+interface Project {
+  title: string;
+  type: 'video' | 'article' | 'folder' | 'document' | 'text';
+  thumbnail?: string;
+  videoUrl?: string;
+  articleUrl?: string;
+  driveUrl?: string;
+  publication?: string;
+}
 
-  {
-    title: "STORIES FOR THE SOUL (FIRST DRAFTS)", 
-    description: "Hum mein kayi kahaniya chhipi hai. Kuch humara hissa hai aur kuch ka hum banna chahte hai. In kahaniyo ke bal, maine bhi likhi hai kuch.",
-    projects: [
-      {
-        title: "Stories Collection",
-        driveUrl: "https://drive.google.com/drive/folders/1OpjFq_AV2F10rdPImYyaqbcYiLoVq-H_?usp=sharing",
-        type: "folder",
-        thumbnail: writingImage1
-      }
-    ]
-  },
-  {
-    title: "SCRIPTWRITING",
-    description: "Visual storytelling through scripts for various media formats and digital content.",
-    projects: [
-      {
-        title: "AD Script for Macbook Pro",
-        driveUrl: "https://drive.google.com/file/d/1sYMvXaoEqE-MfPKjkmuI9TrzFvfXoTYm/view?usp=sharing",
-        type: "document",
-        thumbnail: writingImage2
-      }
-    ]
-  },
-  {
-    title: "POETRY",
-    description: "This is where it all began for me. My truest reflection often mirrors my writings, and I hope it resonates with you.",
-    projects: [
-      {
-        title: "Poetry Collection",
-        driveUrl: "https://drive.google.com/drive/folders/1iRsRhuj5e1mBbyI1OVWLuYAtqAaRL5K7?usp=sharing",
-        type: "folder",
-        thumbnail: writingImage3
-      }
-    ]
-  },
-  {
-    title: "PRESS RELEASE ARTICLES",
-    description: "During my writing internship at ARtmeTech, I had the privilege to write two press releases for their esteemed company along with other projects.",
-    projects: [
-      {
-        title: "AR Advertising: A Bold Bet for Brand Success",
-        articleUrl: "https://archive.adgully.com/ar-advertising-a-bold-bet-for-brand-success-nirvi-jain-133036.html",
-        thumbnail: "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9f/AdGully_Logo.png/1200px-AdGully_Logo.png",
-        type: "article",
-        publication: "AdGully"
-      },
-      {
-        title: "Harnessing the Power of AI: Transforming Marketing Efforts for Success",
-        articleUrl: "https://timesofindia.indiatimes.com/blogs/voices/harnessing-the-power-of-ai-transforming-marketing-efforts-for-success/?source=app&frmapp=yes",
-        thumbnail: "https://upload.wikimedia.org/wikipedia/commons/thumb/9/95/The_Times_of_India.svg/1200px-The_Times_of_India.svg.png",
-        type: "article",
-        publication: "Times of India"
-      }
-    ]
-  },
-  {
-    title: "BLOGS AND ARTICLES",
-    description: "A collection of blogs, articles and written content showcasing various topics and writing styles.",
-    projects: [
-      {
-        title: "Article Collection",
-        driveUrl: "https://drive.google.com/drive/folders/10Ydad-dmWgJkoMtVFEeTuIIQCSXR-j9k?usp=sharing",
-        type: "folder",
-        thumbnail: keepItInMindImage
-      }
-    ]
-  },
-  {
-    title: "MAGAZINE",
-    description: "I designed this magazine on InDesign for a third-year college project.",
-    projects: [
-      {
-        title: "College Magazine Project",
-        driveUrl: "https://drive.google.com/drive/folders/1ONICeV1TFp4BXx4cuE4AdXdUaIK6C6QZ?usp=drive_link",
-        type: "folder",
-        thumbnail: surrealHandImage
-      }
-    ]
-  },
-  {
-    title: "RADIO PROJECT",
-    description: "We made a 15-min radio project in the third-year of our college. I conceptualized the idea, wrote the script and co-hosted the show.",
-    projects: [
-      {
-        title: "College Radio Show",
-        driveUrl: "https://drive.google.com/drive/folders/1K96qYOtl0uJz-zt5EM36Ix-KpJ0vPpdg?usp=sharing",
-        type: "folder",
-        thumbnail: artComfortImage
-      }
-    ]
-  }
-];
+interface WorkCategory {
+  _id: string;
+  title: string;
+  description: string;
+  projects: Project[];
+}
 
 export function Work() {
-  const [activeCategory, setActiveCategory] = useState<string>("SHORT FILM");
+  const { data: workCategories = [], isLoading } = useQuery<WorkCategory[]>({
+    queryKey: ["/api/work"],
+  });
 
-  const categories = [
-    "SHORT FILM",
-    "YOUTUBE SCRIPTS FOR KOTAK 811", 
-    "STORIES FOR THE SOUL (FIRST DRAFTS)",
-    "SCRIPTWRITING", 
-    "POETRY",
-    "PRESS RELEASE ARTICLES",
-    "BLOGS AND ARTICLES",
-    "MAGAZINE",
-    "RADIO PROJECT"
-  ];
+  const [activeCategory, setActiveCategory] = useState<string>("");
+
+  useEffect(() => {
+    if (workCategories.length > 0 && !activeCategory) {
+      setActiveCategory(workCategories[0].title);
+    }
+  }, [workCategories, activeCategory]);
 
   const getActiveCategory = () => {
     return workCategories.find(cat => cat.title === activeCategory);
   };
 
+  if (isLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-white">
+        <Loader2 className="h-8 w-8 animate-spin text-black" />
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-white">
       {/* Navigation */}
-      <motion.nav 
+      <motion.nav
         initial={{ opacity: 0, y: -20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.8 }}
@@ -177,7 +64,7 @@ export function Work() {
                 VRUNDA MUNDHRA
               </span>
             </Link>
-            
+
             <div className="flex space-x-4 sm:space-x-6 md:space-x-8">
               <Link href="/">
                 <span className="font-mono text-xs sm:text-sm text-gray-300 hover:text-white transition-colors cursor-pointer">
@@ -196,7 +83,7 @@ export function Work() {
 
       {/* Hero Section */}
       <section className="pt-20 sm:pt-24 md:pt-32 pb-12 sm:pb-16 lg:pb-20 px-4 sm:px-6 lg:px-8 bg-white relative overflow-hidden">
-        <div 
+        <div
           className="absolute inset-0 bg-cover bg-center opacity-[0.015]"
           style={{
             backgroundImage: `url(${communicationCollage})`,
@@ -215,7 +102,7 @@ export function Work() {
               WORK
             </h1>
             <p className="font-mono text-xs sm:text-sm text-black max-w-xl sm:max-w-2xl mx-auto leading-relaxed px-4">
-              A collection of my professional and personal work spanning scriptwriting, copywriting, 
+              A collection of my professional and personal work spanning scriptwriting, copywriting,
               storytelling, and creative strategy across various media and platforms.
             </p>
           </motion.div>
@@ -227,23 +114,22 @@ export function Work() {
             transition={{ duration: 0.8, delay: 0.2 }}
             className="flex flex-wrap justify-center gap-2 sm:gap-3 lg:gap-4 mb-8 sm:mb-10 lg:mb-12 px-2"
           >
-            {categories.map((category) => (
+            {workCategories.map((category) => (
               <button
-                key={category}
-                onClick={() => setActiveCategory(category)}
-                className={`font-mono text-xs sm:text-sm px-2 sm:px-3 lg:px-4 py-1.5 sm:py-2 border transition-all duration-300 text-center min-w-0 ${
-                  activeCategory === category
+                key={category._id}
+                onClick={() => setActiveCategory(category.title)}
+                className={`font-mono text-xs sm:text-sm px-2 sm:px-3 lg:px-4 py-1.5 sm:py-2 border transition-all duration-300 text-center min-w-0 ${activeCategory === category.title
                     ? 'border-black bg-black text-white'
                     : 'border-black text-black hover:border-gray-500 hover:bg-gray-100'
-                }`}
+                  }`}
                 style={{ wordBreak: 'break-word' }}
               >
                 <span className="block leading-tight">
-                  {category.length > 20 ? 
-                    category.split(' ').map((word, i) => (
+                  {category.title.length > 20 ?
+                    category.title.split(' ').map((word, i) => (
                       <span key={i} className="block sm:inline sm:mr-1">{word}</span>
-                    )) 
-                    : category
+                    ))
+                    : category.title
                   }
                 </span>
               </button>
@@ -266,36 +152,36 @@ export function Work() {
               <h2 className="font-mono text-lg sm:text-xl lg:text-2xl font-bold mb-4 sm:mb-6 tracking-wider text-black">
                 {getActiveCategory()?.title}
               </h2>
-              
+
               <p className="font-mono text-xs sm:text-sm text-black mb-6 sm:mb-8 leading-relaxed">
                 {getActiveCategory()?.description}
               </p>
 
               <div className="space-y-4">
-                {/* Check if this category has multiple videos (like Kotak scripts) or multiple articles */}
-                {getActiveCategory()?.projects.some(p => typeof p === 'object' && p !== null && 'type' in p && (p.type === 'video' || p.type === 'article')) && 
-                 getActiveCategory()?.projects.length! > 1 ? (
-                  // Multiple videos layout - grid for Kotak scripts
+                {/* Check if this category has multiple videos or multiple articles */}
+                {getActiveCategory()?.projects.some(p => (p.type === 'video' || p.type === 'article')) &&
+                  getActiveCategory()?.projects.length! > 1 ? (
+                  // Multiple videos/articles layout
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
                     {getActiveCategory()?.projects.map((project, projectIndex) => (
                       <div key={projectIndex}>
-                        {typeof project === 'object' && project !== null && 'type' in project && project.type === 'video' && 'videoUrl' in project && 'thumbnail' in project ? (
-                          <a 
+                        {project.type === 'video' && project.videoUrl ? (
+                          <a
                             href={project.videoUrl}
                             target="_blank"
                             rel="noopener noreferrer"
                             className="block group"
                           >
                             <div className="relative overflow-hidden border border-gray-200 hover:border-gray-400 transition-all duration-300">
-                              <img 
-                                src={project.thumbnail}
+                              <img
+                                src={project.thumbnail || "https://placehold.co/600x400/png"}
                                 alt={project.title}
                                 className="w-full aspect-video object-cover group-hover:scale-105 transition-transform duration-300"
                               />
                               <div className="absolute inset-0 bg-black/20 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300">
                                 <div className="w-8 h-8 sm:w-10 sm:h-10 lg:w-12 lg:h-12 bg-white/90 rounded-full flex items-center justify-center">
                                   <svg className="w-3 h-3 sm:w-4 sm:h-4 text-black ml-0.5" fill="currentColor" viewBox="0 0 24 24">
-                                    <path d="M8 5v14l11-7z"/>
+                                    <path d="M8 5v14l11-7z" />
                                   </svg>
                                 </div>
                               </div>
@@ -304,16 +190,16 @@ export function Work() {
                               → SCRIPT {projectIndex + 1}
                             </div>
                           </a>
-                        ) : typeof project === 'object' && project !== null && 'type' in project && project.type === 'article' && 'articleUrl' in project ? (
-                          <a 
+                        ) : project.type === 'article' && project.articleUrl ? (
+                          <a
                             href={project.articleUrl}
                             target="_blank"
                             rel="noopener noreferrer"
                             className="block group"
                           >
                             <div className="relative overflow-hidden border border-gray-200 hover:border-gray-400 transition-all duration-300">
-                              {'thumbnail' in project ? (
-                                <img 
+                              {project.thumbnail ? (
+                                <img
                                   src={project.thumbnail}
                                   alt={project.title}
                                   className="w-full h-24 object-contain bg-white p-2 group-hover:scale-105 transition-transform duration-300"
@@ -348,55 +234,53 @@ export function Work() {
                   <>
                     {getActiveCategory()?.projects.map((project, projectIndex) => (
                       <div key={projectIndex}>
-                        {typeof project === 'object' && project !== null && 'type' in project && project.type === 'video' && 'videoUrl' in project && 'thumbnail' in project ? (
+                        {project.type === 'video' && project.videoUrl ? (
                           // Single video project with large thumbnail
                           <div className="max-w-sm sm:max-w-md lg:max-w-lg mx-auto">
-                            <a 
+                            <a
                               href={project.videoUrl}
                               target="_blank"
                               rel="noopener noreferrer"
                               className="block group"
                             >
                               <div className="relative overflow-hidden border border-gray-200 hover:border-gray-400 transition-all duration-300">
-                                <img 
-                                  src={project.thumbnail}
+                                <img
+                                  src={project.thumbnail || "https://placehold.co/600x400/png"}
                                   alt={project.title}
-                                  className={`w-full object-contain group-hover:scale-105 transition-transform duration-300 ${
-                                    project.thumbnail === nightShiftPoster ? 'h-auto max-h-[400px] sm:max-h-[500px] lg:max-h-[600px]' : 'aspect-video object-cover'
-                                  }`}
+                                  className="w-full object-contain group-hover:scale-105 transition-transform duration-300 aspect-video object-cover"
                                 />
                                 <div className="absolute inset-0 bg-black/20 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300">
                                   <div className="w-12 h-12 sm:w-16 sm:h-16 lg:w-20 lg:h-20 bg-white/90 rounded-full flex items-center justify-center">
                                     <svg className="w-4 h-4 sm:w-6 sm:h-6 lg:w-8 lg:h-8 text-black ml-0.5 sm:ml-1" fill="currentColor" viewBox="0 0 24 24">
-                                      <path d="M8 5v14l11-7z"/>
+                                      <path d="M8 5v14l11-7z" />
                                     </svg>
                                   </div>
                                 </div>
                               </div>
                               <div className="mt-3 sm:mt-4 text-center font-mono text-xs sm:text-sm text-gray-600 hover:text-black transition-colors">
-                                → {typeof project === 'object' && project !== null && 'title' in project ? project.title : 'Video'}
+                                → {project.title || 'Video'}
                               </div>
                             </a>
                           </div>
-                        ) : typeof project === 'object' && project !== null && 'type' in project && project.type === 'document' && 'driveUrl' in project ? (
+                        ) : project.type === 'document' && project.driveUrl ? (
                           // Document project with Google Drive link
                           <div className="max-w-sm sm:max-w-md lg:max-w-lg mx-auto">
-                            <a 
+                            <a
                               href={project.driveUrl}
                               target="_blank"
                               rel="noopener noreferrer"
                               className="block group"
                             >
                               <div className="relative overflow-hidden border border-gray-200 hover:border-gray-400 transition-all duration-300">
-                                {'thumbnail' in project ? (
+                                {project.thumbnail ? (
                                   <div className="relative">
-                                    <img 
+                                    <img
                                       src={project.thumbnail}
                                       alt={project.title}
                                       className="w-full aspect-[4/3] object-cover group-hover:scale-105 transition-transform duration-300"
                                     />
                                     <div className="absolute bottom-2 left-2 bg-black/80 text-white px-2 py-1 text-xs font-mono">
-                                      {typeof project === 'object' && project !== null && 'title' in project ? project.title : 'Document'}
+                                      {project.title || 'Document'}
                                     </div>
                                   </div>
                                 ) : (
@@ -419,29 +303,29 @@ export function Work() {
                                 </div>
                               </div>
                               <div className="mt-3 sm:mt-4 text-center font-mono text-xs sm:text-sm text-gray-600 hover:text-black transition-colors">
-                                → {typeof project === 'object' && project !== null && 'title' in project ? project.title : 'Document'}
+                                → {project.title || 'Document'}
                               </div>
                             </a>
                           </div>
-                        ) : typeof project === 'object' && project !== null && 'type' in project && project.type === 'folder' && 'driveUrl' in project ? (
+                        ) : project.type === 'folder' && project.driveUrl ? (
                           // Folder project with Google Drive link
                           <div className="max-w-sm sm:max-w-md lg:max-w-lg mx-auto">
-                            <a 
+                            <a
                               href={project.driveUrl}
                               target="_blank"
                               rel="noopener noreferrer"
                               className="block group"
                             >
                               <div className="relative overflow-hidden border border-gray-200 hover:border-gray-400 transition-all duration-300">
-                                {'thumbnail' in project ? (
+                                {project.thumbnail ? (
                                   <div className="relative">
-                                    <img 
+                                    <img
                                       src={project.thumbnail}
                                       alt={project.title}
                                       className="w-full aspect-[4/3] object-cover group-hover:scale-105 transition-transform duration-300"
                                     />
                                     <div className="absolute bottom-2 left-2 bg-black/80 text-white px-2 py-1 text-xs font-mono">
-                                      {typeof project === 'object' && project !== null && 'title' in project ? project.title : 'Folder'}
+                                      {project.title || 'Folder'}
                                     </div>
                                   </div>
                                 ) : (
@@ -464,22 +348,22 @@ export function Work() {
                                 </div>
                               </div>
                               <div className="mt-3 sm:mt-4 text-center font-mono text-xs sm:text-sm text-gray-600 hover:text-black transition-colors">
-                                → {typeof project === 'object' && project !== null && 'title' in project ? project.title : 'Folder'}
+                                → {project.title || 'Folder'}
                               </div>
                             </a>
                           </div>
-                        ) : typeof project === 'object' && project !== null && 'type' in project && project.type === 'article' && 'articleUrl' in project ? (
-                          // Article project with publication thumbnail
+                        ) : project.type === 'article' && project.articleUrl ? (
+                          // Article project with publication thumbnail (Single)
                           <div className="max-w-lg mx-auto">
-                            <a 
+                            <a
                               href={project.articleUrl}
                               target="_blank"
                               rel="noopener noreferrer"
                               className="block group"
                             >
                               <div className="relative overflow-hidden border border-gray-200 hover:border-gray-400 transition-all duration-300">
-                                {'thumbnail' in project ? (
-                                  <img 
+                                {project.thumbnail ? (
+                                  <img
                                     src={project.thumbnail}
                                     alt={project.title}
                                     className="w-full h-32 object-contain bg-white p-4 group-hover:scale-105 transition-transform duration-300"
@@ -501,9 +385,9 @@ export function Work() {
                               </div>
                               <div className="mt-4 text-center">
                                 <div className="font-mono text-sm text-gray-600 hover:text-black transition-colors mb-1">
-                                  → {typeof project === 'object' && project !== null && 'title' in project ? project.title : 'Article'}
+                                  → {project.title || 'Article'}
                                 </div>
-                                {'publication' in project && (
+                                {project.publication && (
                                   <div className="font-mono text-xs text-gray-400">
                                     {project.publication}
                                   </div>
@@ -515,7 +399,7 @@ export function Work() {
                           // Regular text project
                           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                             <div className="font-mono text-sm text-gray-500 hover:text-black transition-colors cursor-pointer p-4 border border-gray-200 hover:border-gray-400 hover:bg-gray-50 transition-all duration-300">
-                              → {typeof project === 'string' ? project : 'Project'}
+                              → {project.title || 'Project'}
                             </div>
                           </div>
                         )}
@@ -526,7 +410,7 @@ export function Work() {
               </div>
 
               {/* Only show VIEW SAMPLES link for non-video, non-document, non-article, and non-folder categories */}
-              {!getActiveCategory()?.projects.some(p => typeof p === 'object' && p !== null && 'type' in p && (p.type === 'video' || p.type === 'document' || p.type === 'article' || p.type === 'folder')) && (
+              {!getActiveCategory()?.projects.some(p => (p.type === 'video' || p.type === 'document' || p.type === 'article' || p.type === 'folder')) && (
                 <div className="mt-8 pt-6 border-t border-gray-200 text-center">
                   <div className="font-mono text-sm text-gray-400">
                     VIEW SAMPLES →

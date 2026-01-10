@@ -1,6 +1,8 @@
 import express, { type Request, Response, NextFunction } from "express";
+import "dotenv/config";
 import { registerRoutes } from "./routes";
 import { setupVite, serveStatic, log } from "./vite";
+import { connectDB } from "./db";
 
 const app = express();
 app.use(express.json());
@@ -37,6 +39,7 @@ app.use((req, res, next) => {
 });
 
 (async () => {
+  await connectDB();
   const server = await registerRoutes(app);
 
   app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
@@ -46,6 +49,9 @@ app.use((req, res, next) => {
     res.status(status).json({ message });
     throw err;
   });
+
+  // Serve static files from the client/src/assets directory
+  app.use('/assets', express.static('client/src/assets'));
 
   // importantly only setup vite in development and after
   // setting up all the other routes so the catch-all route
