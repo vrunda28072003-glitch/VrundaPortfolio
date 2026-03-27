@@ -1,5 +1,5 @@
 import { motion, AnimatePresence } from "framer-motion";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Link } from "wouter";
 import communicationCollage from "@assets/IMG-20250730-WA0182_1753946886348.jpg";
 import nightShiftPoster from "@assets/poster_1753948710814.jpeg";
@@ -9,6 +9,9 @@ import writingImage3 from "@assets/IMG-20250730-WA0185_1753946886350.jpg";
 import keepItInMindImage from "@assets/WhatsApp Image 2025-07-31 at 18.58.48_efd197d1_1753968750819.jpg";
 import surrealHandImage from "@assets/WhatsApp Image 2025-07-31 at 18.58.50_7aac5522_1753968750882.jpg";
 import artComfortImage from "@assets/WhatsApp Image 2025-07-31 at 18.58.49_0f453904_1753968750897.jpg";
+import tvImage from "@assets/IMG-20250730-WA0183_1753954982723.jpg";
+import gooseImage from "@assets/IMG-20250730-WA0184_1753946886350.jpg";
+import downloadImage from "@assets/download (1)_1753971201225.jpeg";
 
 // ── Static data ──────────────────────────────────────────────────────────────
 
@@ -189,6 +192,152 @@ const workCategories: WorkCategory[] = [
   },
 ];
 
+// 9 images for each face's 3x3 mosaic (reused across faces with different arrangements)
+const cubeImages = [
+  nightShiftPoster,
+  writingImage1,
+  writingImage2,
+  writingImage3,
+  keepItInMindImage,
+  surrealHandImage,
+  artComfortImage,
+  tvImage,
+  gooseImage,
+  communicationCollage,
+  downloadImage,
+];
+
+// Each face gets a different slice/arrangement of the images
+const faceImages = [
+  [cubeImages[0], cubeImages[1], cubeImages[2], cubeImages[3], cubeImages[4], cubeImages[5], cubeImages[6], cubeImages[7], cubeImages[8]],
+  [cubeImages[3], cubeImages[6], cubeImages[9], cubeImages[1], cubeImages[7], cubeImages[10], cubeImages[4], cubeImages[0], cubeImages[5]],
+  [cubeImages[5], cubeImages[8], cubeImages[1], cubeImages[10], cubeImages[2], cubeImages[7], cubeImages[9], cubeImages[3], cubeImages[6]],
+  [cubeImages[7], cubeImages[4], cubeImages[10], cubeImages[6], cubeImages[9], cubeImages[0], cubeImages[2], cubeImages[5], cubeImages[8]],
+  [cubeImages[9], cubeImages[2], cubeImages[5], cubeImages[8], cubeImages[0], cubeImages[3], cubeImages[1], cubeImages[10], cubeImages[4]],
+  [cubeImages[10], cubeImages[7], cubeImages[4], cubeImages[0], cubeImages[3], cubeImages[8], cubeImages[5], cubeImages[1], cubeImages[6]],
+];
+
+// ── 3D Rubik's Cube ─────────────────────────────────────────────────────────
+
+function CubeFace({ images }: { images: string[] }) {
+  return (
+    <div className="w-full h-full grid grid-cols-3 grid-rows-3 gap-[2px] bg-black/40 p-[2px] rounded-sm">
+      {images.map((img, i) => (
+        <div key={i} className="overflow-hidden rounded-[1px]">
+          <img
+            src={img}
+            alt=""
+            className="w-full h-full object-cover"
+            draggable={false}
+          />
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function RubiksCube({ paused }: { paused: boolean }) {
+  const [rotation, setRotation] = useState({ x: -25, y: 45 });
+
+  useEffect(() => {
+    if (paused) return;
+    let frame: number;
+    let angle = 45;
+    const animate = () => {
+      angle += 0.3;
+      setRotation({
+        x: -25 + Math.sin(angle * 0.01) * 10,
+        y: angle,
+      });
+      frame = requestAnimationFrame(animate);
+    };
+    frame = requestAnimationFrame(animate);
+    return () => cancelAnimationFrame(frame);
+  }, [paused]);
+
+  const size = "clamp(160px, 28vw, 240px)";
+
+  return (
+    <div
+      className="relative"
+      style={{
+        width: size,
+        height: size,
+        perspective: "800px",
+      }}
+    >
+      <div
+        className="w-full h-full relative"
+        style={{
+          transformStyle: "preserve-3d",
+          transform: `rotateX(${rotation.x}deg) rotateY(${rotation.y}deg)`,
+        }}
+      >
+        {/* Front */}
+        <div
+          className="absolute inset-0"
+          style={{
+            transform: `translateZ(calc(${size} / 2))`,
+            backfaceVisibility: "hidden",
+          }}
+        >
+          <CubeFace images={faceImages[0]} />
+        </div>
+        {/* Back */}
+        <div
+          className="absolute inset-0"
+          style={{
+            transform: `rotateY(180deg) translateZ(calc(${size} / 2))`,
+            backfaceVisibility: "hidden",
+          }}
+        >
+          <CubeFace images={faceImages[1]} />
+        </div>
+        {/* Right */}
+        <div
+          className="absolute inset-0"
+          style={{
+            transform: `rotateY(90deg) translateZ(calc(${size} / 2))`,
+            backfaceVisibility: "hidden",
+          }}
+        >
+          <CubeFace images={faceImages[2]} />
+        </div>
+        {/* Left */}
+        <div
+          className="absolute inset-0"
+          style={{
+            transform: `rotateY(-90deg) translateZ(calc(${size} / 2))`,
+            backfaceVisibility: "hidden",
+          }}
+        >
+          <CubeFace images={faceImages[3]} />
+        </div>
+        {/* Top */}
+        <div
+          className="absolute inset-0"
+          style={{
+            transform: `rotateX(90deg) translateZ(calc(${size} / 2))`,
+            backfaceVisibility: "hidden",
+          }}
+        >
+          <CubeFace images={faceImages[4]} />
+        </div>
+        {/* Bottom */}
+        <div
+          className="absolute inset-0"
+          style={{
+            transform: `rotateX(-90deg) translateZ(calc(${size} / 2))`,
+            backfaceVisibility: "hidden",
+          }}
+        >
+          <CubeFace images={faceImages[5]} />
+        </div>
+      </div>
+    </div>
+  );
+}
+
 // ── Sub-components ───────────────────────────────────────────────────────────
 
 function VideoCard({ project }: { project: Project }) {
@@ -261,7 +410,6 @@ function DriveCard({ project }: { project: Project }) {
             </svg>
           </div>
         )}
-        {/* Overlay with open-link icon */}
         <div className="absolute inset-0 bg-black/0 group-hover:bg-black/40 transition-all duration-500 flex items-end p-4">
           <div className="flex items-center gap-2 opacity-0 group-hover:opacity-100 translate-y-2 group-hover:translate-y-0 transition-all duration-500">
             <span className="font-mono text-[10px] tracking-[0.2em] text-white uppercase">
@@ -337,11 +485,11 @@ function ArticleCard({ project }: { project: Project }) {
 // ── Main component ───────────────────────────────────────────────────────────
 
 export function Work() {
-  const [activeIndex, setActiveIndex] = useState(0);
-  const active = workCategories[activeIndex];
+  const [activeIndex, setActiveIndex] = useState<number | null>(null);
+  const [cubeOpened, setCubeOpened] = useState(false);
 
   return (
-    <div className="min-h-screen bg-white">
+    <div className="min-h-screen bg-black">
       {/* Navigation */}
       <motion.nav
         initial={{ opacity: 0, y: -20 }}
@@ -372,189 +520,504 @@ export function Work() {
         </div>
       </motion.nav>
 
-      {/* Hero + Title */}
-      <section className="pt-24 sm:pt-28 md:pt-36 pb-6 sm:pb-8 px-4 sm:px-6 lg:px-8 relative overflow-hidden">
-        <div
-          className="absolute inset-0 opacity-[0.02]"
-          style={{
-            backgroundImage: `url(${communicationCollage})`,
-            backgroundSize: "cover",
-            backgroundPosition: "center",
-          }}
-        />
-        <div className="max-w-5xl mx-auto relative z-10">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8 }}
-            className="mb-4"
+      <AnimatePresence mode="wait">
+        {activeIndex === null ? (
+          /* ══ UNIVERSE VIEW ══════════════════════════════════════════ */
+          <motion.section
+            key="universe"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.5 }}
+            className="relative min-h-screen overflow-hidden"
           >
-            <h1 className="font-mono text-2xl sm:text-3xl md:text-4xl font-bold tracking-wider text-black mb-4 text-center">
-              WORK
-            </h1>
-            <p className="font-mono text-xs sm:text-sm font-extrabold text-neutral-600 tracking-wide mb-3 text-center max-w-2xl mx-auto">
-              A collection of my professional and personal work spanning scriptwriting, copywriting, storytelling, and creative strategy across various media and platforms.
-            </p>
-          </motion.div>
-        </div>
-      </section>
+            {/* Starfield background */}
+            <div className="absolute inset-0 bg-black">
+              <div className="stars-layer-1" />
+              <div className="stars-layer-2" />
+              <div className="stars-layer-3" />
+              <div
+                className="absolute top-1/4 left-1/4 w-96 h-96 rounded-full opacity-[0.08]"
+                style={{
+                  background: "radial-gradient(circle, #6366f1 0%, transparent 70%)",
+                  filter: "blur(60px)",
+                }}
+              />
+              <div
+                className="absolute bottom-1/4 right-1/4 w-80 h-80 rounded-full opacity-[0.06]"
+                style={{
+                  background: "radial-gradient(circle, #ec4899 0%, transparent 70%)",
+                  filter: "blur(50px)",
+                }}
+              />
+            </div>
 
-      {/* Tab Grid */}
-      <section className="px-4 sm:px-6 lg:px-8 pb-8 sm:pb-10">
-        <div className="max-w-5xl mx-auto">
-          <motion.div
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.2 }}
-            className="grid grid-cols-3 gap-3 sm:gap-4"
+            <div className="relative z-10 px-4 sm:px-6 lg:px-8 flex flex-col min-h-screen">
+
+              <AnimatePresence mode="wait">
+                {!cubeOpened ? (
+                  /* ── PRE-CLICK: Title + tagline flanking cube ──────── */
+                  <motion.div
+                    key="pre-click"
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: 0.5 }}
+                    className="flex-1 flex flex-col"
+                  >
+                    {/* WORK + byline */}
+                    <div className="text-center pt-24 sm:pt-28 mb-auto">
+                      <motion.h1
+                        initial={{ opacity: 0, y: 20 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.8 }}
+                        className="font-mono text-2xl sm:text-3xl md:text-4xl font-bold tracking-wider text-white mb-4"
+                      >
+                        WORK
+                      </motion.h1>
+                      <motion.p
+                        initial={{ opacity: 0, y: 10 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.8, delay: 0.1 }}
+                        className="font-mono text-xs sm:text-sm font-extrabold text-gray-400 tracking-wide max-w-2xl mx-auto"
+                      >
+                        A collection of my professional and personal work spanning
+                        scriptwriting, copywriting, storytelling, and creative strategy
+                        across various media and platforms.
+                      </motion.p>
+                    </div>
+
+                    {/* Desktop: LEFT TEXT — CUBE — RIGHT TEXT */}
+                    <div className="hidden md:grid md:grid-cols-[1fr_auto_1fr] items-center gap-0 my-auto max-w-6xl mx-auto w-full">
+                      {/* Left text — right-aligned */}
+                      <motion.div
+                        initial={{ opacity: 0, x: -40 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        transition={{ duration: 0.8, delay: 0.3 }}
+                        className="flex justify-end pr-10 lg:pr-16"
+                      >
+                        <p
+                          className="text-3xl lg:text-4xl xl:text-5xl font-bold leading-[1.2] text-right"
+                          style={{ fontFamily: "'Playfair Display', serif" }}
+                        >
+                          <span className="text-white">Look inside</span>
+                          <br />
+                          <span className="italic text-gray-500">the box</span>
+                        </p>
+                      </motion.div>
+
+                      {/* Cube — exact center */}
+                      <motion.div
+                        className="cursor-pointer relative flex-shrink-0"
+                        onClick={() => setCubeOpened(true)}
+                        whileHover={{ scale: 1.05 }}
+                        whileTap={{ scale: 0.95 }}
+                      >
+                        <RubiksCube paused={false} />
+                        <motion.div
+                          className="absolute -inset-5 rounded-xl border border-white/15"
+                          animate={{ opacity: [0.2, 0.5, 0.2] }}
+                          transition={{ duration: 2.5, repeat: Infinity }}
+                        />
+                      </motion.div>
+
+                      {/* Right text — left-aligned */}
+                      <motion.div
+                        initial={{ opacity: 0, x: 40 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        transition={{ duration: 0.8, delay: 0.3 }}
+                        className="flex justify-start pl-10 lg:pl-16"
+                      >
+                        <p
+                          className="text-3xl lg:text-4xl xl:text-5xl font-bold leading-[1.2] text-left"
+                          style={{ fontFamily: "'Playfair Display', serif" }}
+                        >
+                          <span className="italic text-gray-500">to watch me</span>
+                          <br />
+                          <span className="text-white">think outside</span>
+                          <br />
+                          <span className="italic text-gray-500">the box.</span>
+                        </p>
+                      </motion.div>
+                    </div>
+
+                    {/* Mobile: stacked */}
+                    <div className="md:hidden flex flex-col items-center gap-8 my-auto">
+                      <motion.p
+                        initial={{ opacity: 0, y: 10 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.8, delay: 0.3 }}
+                        className="text-2xl sm:text-3xl font-bold leading-tight text-center"
+                        style={{ fontFamily: "'Playfair Display', serif" }}
+                      >
+                        <span className="text-white">Look inside</span>{" "}
+                        <span className="italic text-gray-500">the box</span>
+                      </motion.p>
+
+                      <motion.div
+                        className="cursor-pointer relative"
+                        onClick={() => setCubeOpened(true)}
+                        whileHover={{ scale: 1.05 }}
+                        whileTap={{ scale: 0.95 }}
+                      >
+                        <RubiksCube paused={false} />
+                        <motion.div
+                          className="absolute -inset-5 rounded-xl border border-white/15"
+                          animate={{ opacity: [0.2, 0.5, 0.2] }}
+                          transition={{ duration: 2.5, repeat: Infinity }}
+                        />
+                      </motion.div>
+
+                      <motion.p
+                        initial={{ opacity: 0, y: 10 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.8, delay: 0.5 }}
+                        className="text-2xl sm:text-3xl font-bold leading-tight text-center"
+                        style={{ fontFamily: "'Playfair Display', serif" }}
+                      >
+                        <span className="italic text-gray-500">to watch me think</span>
+                        <br />
+                        <span className="text-white">outside the box.</span>
+                      </motion.p>
+                    </div>
+
+                    {/* CLICK THE CUBE — always visible */}
+                    <motion.div
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      transition={{ delay: 0.8 }}
+                      className="text-center pb-10 mt-auto"
+                    >
+                      <span className="font-mono text-xs sm:text-sm font-bold tracking-[0.3em] text-white/60 animate-pulse">
+                        CLICK THE CUBE
+                      </span>
+                    </motion.div>
+                  </motion.div>
+                ) : (
+                  /* ── POST-CLICK: Planet bubbles take over ──────────── */
+                  <motion.div
+                    key="post-click"
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    transition={{ duration: 0.5 }}
+                    className="fixed inset-0 z-40"
+                  >
+                    {/* Desktop planets */}
+                    <div className="hidden md:block h-full">
+                      {workCategories.map((category, index) => {
+                        const positions = [
+                          { top: "8%", left: "10%" },
+                          { top: "6%", left: "44%" },
+                          { top: "10%", left: "78%" },
+                          { top: "36%", left: "4%" },
+                          { top: "40%", left: "38%" },
+                          { top: "34%", left: "72%" },
+                          { top: "66%", left: "12%" },
+                          { top: "64%", left: "48%" },
+                          { top: "68%", left: "80%" },
+                        ];
+                        const sizes = [120, 110, 115, 125, 130, 108, 118, 112, 122];
+                        const planetColors = [
+                          "radial-gradient(circle at 35% 35%, #e8e8e8, #b0b0b0 40%, #787878 80%, #505050)",
+                          "radial-gradient(circle at 35% 35%, #f0e6d4, #d4b896 40%, #a08060 80%, #6b5040)",
+                          "radial-gradient(circle at 35% 35%, #d4e8f0, #96b8d4 40%, #6090a0 80%, #405060)",
+                          "radial-gradient(circle at 35% 35%, #f0f0e6, #d4d4b8 40%, #a0a080 80%, #606050)",
+                          "radial-gradient(circle at 35% 35%, #e8d4e8, #b896b8 40%, #806080 80%, #504050)",
+                          "radial-gradient(circle at 35% 35%, #d4f0e6, #96d4b8 40%, #60a080 80%, #405060)",
+                          "radial-gradient(circle at 35% 35%, #f0e0d0, #d4a878 40%, #a07850 80%, #604830)",
+                          "radial-gradient(circle at 35% 35%, #e0e0f0, #a8a8d4 40%, #7878a0 80%, #484860)",
+                          "radial-gradient(circle at 35% 35%, #f0f0f0, #c8c8c8 40%, #909090 80%, #585858)",
+                        ];
+                        const pos = positions[index];
+                        const delays = [0, 0.1, 0.2, 0.15, 0.3, 0.25, 0.35, 0.45, 0.4];
+
+                        return (
+                          <motion.button
+                            key={category.title}
+                            onClick={() => setActiveIndex(index)}
+                            initial={{ opacity: 0, scale: 0 }}
+                            animate={{ opacity: 1, scale: 1 }}
+                            transition={{
+                              duration: 0.7,
+                              delay: delays[index],
+                              type: "spring",
+                              stiffness: 150,
+                            }}
+                            className="bubble-float absolute z-50 rounded-full flex items-center justify-center cursor-pointer transition-all duration-500 hover:brightness-125 hover:shadow-[0_0_30px_rgba(255,255,255,0.25)]"
+                            style={{
+                              ...pos,
+                              width: `${sizes[index]}px`,
+                              height: `${sizes[index]}px`,
+                              background: planetColors[index],
+                              boxShadow: "inset -8px -8px 20px rgba(0,0,0,0.4), 0 0 15px rgba(255,255,255,0.08)",
+                              animationDelay: `${delays[index]}s`,
+                            }}
+                          >
+                            <span className="font-mono text-[10px] lg:text-[11px] font-extrabold tracking-wider text-center leading-tight px-3 text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.8)]">
+                              {category.title}
+                            </span>
+                          </motion.button>
+                        );
+                      })}
+
+                      <motion.div
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        transition={{ delay: 0.8 }}
+                        className="absolute bottom-6 left-0 right-0 text-center z-50"
+                      >
+                        <span className="font-mono text-xs font-bold tracking-[0.3em] text-gray-500">
+                          SELECT A PLANET TO EXPLORE
+                        </span>
+                      </motion.div>
+                    </div>
+
+                    {/* Mobile planets */}
+                    <div className="md:hidden h-full">
+                      {workCategories.map((category, index) => {
+                        const mobilePositions = [
+                          { top: "8%", left: "8%" },
+                          { top: "7%", left: "56%" },
+                          { top: "24%", left: "30%" },
+                          { top: "38%", left: "4%" },
+                          { top: "37%", left: "58%" },
+                          { top: "52%", left: "28%" },
+                          { top: "64%", left: "4%" },
+                          { top: "63%", left: "56%" },
+                          { top: "80%", left: "30%" },
+                        ];
+                        const sizes = [78, 72, 75, 80, 70, 76, 74, 72, 78];
+                        const planetColors = [
+                          "radial-gradient(circle at 35% 35%, #e8e8e8, #b0b0b0 40%, #787878 80%, #505050)",
+                          "radial-gradient(circle at 35% 35%, #f0e6d4, #d4b896 40%, #a08060 80%, #6b5040)",
+                          "radial-gradient(circle at 35% 35%, #d4e8f0, #96b8d4 40%, #6090a0 80%, #405060)",
+                          "radial-gradient(circle at 35% 35%, #f0f0e6, #d4d4b8 40%, #a0a080 80%, #606050)",
+                          "radial-gradient(circle at 35% 35%, #e8d4e8, #b896b8 40%, #806080 80%, #504050)",
+                          "radial-gradient(circle at 35% 35%, #d4f0e6, #96d4b8 40%, #60a080 80%, #405060)",
+                          "radial-gradient(circle at 35% 35%, #f0e0d0, #d4a878 40%, #a07850 80%, #604830)",
+                          "radial-gradient(circle at 35% 35%, #e0e0f0, #a8a8d4 40%, #7878a0 80%, #484860)",
+                          "radial-gradient(circle at 35% 35%, #f0f0f0, #c8c8c8 40%, #909090 80%, #585858)",
+                        ];
+                        const pos = mobilePositions[index];
+                        const delays = [0, 0.08, 0.16, 0.12, 0.24, 0.2, 0.28, 0.36, 0.32];
+
+                        return (
+                          <motion.button
+                            key={category.title}
+                            onClick={() => setActiveIndex(index)}
+                            initial={{ opacity: 0, scale: 0 }}
+                            animate={{ opacity: 1, scale: 1 }}
+                            transition={{
+                              duration: 0.6,
+                              delay: delays[index],
+                              type: "spring",
+                              stiffness: 150,
+                            }}
+                            className="bubble-float absolute z-50 rounded-full flex items-center justify-center cursor-pointer transition-all duration-500 hover:brightness-125"
+                            style={{
+                              ...pos,
+                              width: `${sizes[index]}px`,
+                              height: `${sizes[index]}px`,
+                              background: planetColors[index],
+                              boxShadow: "inset -6px -6px 15px rgba(0,0,0,0.4), 0 0 10px rgba(255,255,255,0.06)",
+                              animationDelay: `${delays[index]}s`,
+                            }}
+                          >
+                            <span className="font-mono text-[7px] sm:text-[8px] font-extrabold tracking-wider text-center leading-tight px-1.5 text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.8)]">
+                              {category.title}
+                            </span>
+                          </motion.button>
+                        );
+                      })}
+
+                      <motion.div
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        transition={{ delay: 0.6 }}
+                        className="absolute bottom-5 left-0 right-0 text-center z-50"
+                      >
+                        <span className="font-mono text-[9px] font-bold tracking-[0.3em] text-gray-500">
+                          SELECT A PLANET TO EXPLORE
+                        </span>
+                      </motion.div>
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
+          </motion.section>
+        ) : (
+          /* ══ DETAIL VIEW ═══════════════════════════════════════════ */
+          <motion.section
+            key={`detail-${activeIndex}`}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.5 }}
+            className="min-h-screen bg-white pt-20 sm:pt-24"
           >
-            {workCategories.map((category, index) => (
+            {/* Back button */}
+            <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
               <button
-                key={category.title}
-                onClick={() => setActiveIndex(index)}
-                className={`font-mono text-xs sm:text-sm md:text-base font-bold tracking-wider px-3 sm:px-5 py-4 sm:py-5 border-2 transition-all duration-300 text-center ${
-                  activeIndex === index
-                    ? "border-black bg-black text-white"
-                    : "border-black text-black hover:bg-black hover:text-white"
-                }`}
+                onClick={() => setActiveIndex(null)}
+                className="inline-flex items-center gap-2 font-mono text-xs sm:text-sm font-bold tracking-wider text-black hover:text-neutral-500 transition-colors duration-300"
               >
-                {category.title}
+                <svg
+                  className="w-4 h-4"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth="2"
+                    d="M15 19l-7-7 7-7"
+                  />
+                </svg>
+                BACK TO UNIVERSE
               </button>
-            ))}
-          </motion.div>
-        </div>
-      </section>
+            </div>
 
-      {/* Content Area */}
-      <section className="px-4 sm:px-6 lg:px-8 py-10 sm:py-14 lg:py-20">
-        <div className="max-w-5xl mx-auto">
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={activeIndex}
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -12 }}
-              transition={{ duration: 0.4 }}
-            >
-              {/* Category header */}
-              <div className="text-center mb-8 sm:mb-10">
-                <div className="flex items-baseline justify-center gap-4 mb-4">
-                  <span className="font-mono text-[10px] tracking-[0.2em] text-neutral-300">
-                    {active.tag}
+            {/* Content */}
+            <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pb-20">
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.5, delay: 0.1 }}
+              >
+                {/* Category header */}
+                <div className="text-center mb-10 sm:mb-14">
+                  <span className="font-mono text-[10px] tracking-[0.2em] text-neutral-300 block mb-2">
+                    {workCategories[activeIndex].tag}
                   </span>
-                  <h2 className="font-mono text-lg sm:text-xl tracking-[0.15em] font-bold text-black">
-                    {active.title}
+                  <h2 className="font-mono text-2xl sm:text-3xl md:text-4xl tracking-wider font-bold text-black mb-4">
+                    {workCategories[activeIndex].title}
                   </h2>
+                  <div className="w-10 h-px bg-black mx-auto mb-6" />
+                  <p className="font-mono text-xs sm:text-sm leading-relaxed text-neutral-500 max-w-2xl mx-auto">
+                    {workCategories[activeIndex].description}
+                  </p>
                 </div>
 
-                <p className="font-mono text-xs sm:text-sm leading-relaxed text-neutral-500 max-w-2xl mx-auto">
-                  {active.description}
-                </p>
-              </div>
-
-              {/* Projects grid */}
-              <div className="flex justify-center">
-                {active.projects.every((p) => p.type === "video") ? (
-                  // Video layout
-                  active.projects.length === 1 ? (
-                    <div className="max-w-lg w-full">
-                      <VideoCard project={active.projects[0]} />
+                {/* Projects */}
+                <div className="flex justify-center">
+                  {workCategories[activeIndex].projects.every(
+                    (p) => p.type === "video"
+                  ) ? (
+                    workCategories[activeIndex].projects.length === 1 ? (
+                      <div className="max-w-lg w-full">
+                        <VideoCard
+                          project={workCategories[activeIndex].projects[0]}
+                        />
+                      </div>
+                    ) : (
+                      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 w-full">
+                        {workCategories[activeIndex].projects.map(
+                          (project, i) => (
+                            <VideoCard key={i} project={project} />
+                          )
+                        )}
+                      </div>
+                    )
+                  ) : workCategories[activeIndex].projects.every(
+                      (p) => p.type === "article"
+                    ) ? (
+                    <div className="space-y-3 max-w-2xl w-full">
+                      {workCategories[activeIndex].projects.map(
+                        (project, i) => (
+                          <ArticleCard key={i} project={project} />
+                        )
+                      )}
                     </div>
-                  ) : (
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 w-full">
-                      {active.projects.map((project, i) => (
-                        <VideoCard key={i} project={project} />
-                      ))}
-                    </div>
-                  )
-                ) : active.projects.every((p) => p.type === "article") ? (
-                  // Articles layout
-                  <div className="space-y-3 max-w-2xl w-full">
-                    {active.projects.map((project, i) => (
-                      <ArticleCard key={i} project={project} />
-                    ))}
-                  </div>
-                ) : (
-                  // Drive folders / documents
-                  active.projects.length === 1 ? (
+                  ) : workCategories[activeIndex].projects.length === 1 ? (
                     <div className="max-w-md w-full">
-                      <DriveCard project={active.projects[0]} />
+                      <DriveCard
+                        project={workCategories[activeIndex].projects[0]}
+                      />
                     </div>
                   ) : (
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 w-full">
-                      {active.projects.map((project, i) => (
-                        <DriveCard key={i} project={project} />
-                      ))}
+                      {workCategories[activeIndex].projects.map(
+                        (project, i) => (
+                          <DriveCard key={i} project={project} />
+                        )
+                      )}
                     </div>
-                  )
-                )}
-              </div>
-            </motion.div>
-          </AnimatePresence>
-        </div>
-      </section>
+                  )}
+                </div>
+              </motion.div>
+            </div>
+          </motion.section>
+        )}
+      </AnimatePresence>
 
-      {/* Footer line */}
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pb-16">
-        <div className="border-t border-neutral-200 pt-6 flex items-center justify-between">
-          <span className="font-mono text-[10px] tracking-[0.2em] text-neutral-300">
-            {activeIndex + 1} / {workCategories.length}
-          </span>
-          <div className="flex gap-2">
-            <button
-              onClick={() =>
-                setActiveIndex((prev) =>
-                  prev > 0 ? prev - 1 : workCategories.length - 1
-                )
-              }
-              className="w-8 h-8 border border-neutral-200 hover:border-black flex items-center justify-center transition-colors duration-300"
-              aria-label="Previous category"
-            >
-              <svg
-                className="w-3 h-3 text-neutral-400 hover:text-black"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth="2"
-                  d="M15 19l-7-7 7-7"
-                />
-              </svg>
-            </button>
-            <button
-              onClick={() =>
-                setActiveIndex((prev) =>
-                  prev < workCategories.length - 1 ? prev + 1 : 0
-                )
-              }
-              className="w-8 h-8 border border-neutral-200 hover:border-black flex items-center justify-center transition-colors duration-300"
-              aria-label="Next category"
-            >
-              <svg
-                className="w-3 h-3 text-neutral-400 hover:text-black"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth="2"
-                  d="M9 5l7 7-7 7"
-                />
-              </svg>
-            </button>
-          </div>
-        </div>
-      </div>
-
-      {/* Hide scrollbar on tab bar */}
+      {/* Starfield + bubble animations */}
       <style>{`
-        .no-scrollbar::-webkit-scrollbar { display: none; }
-        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        .stars-layer-1, .stars-layer-2, .stars-layer-3 {
+          position: absolute;
+          inset: 0;
+          background-repeat: repeat;
+        }
+        .stars-layer-1 {
+          background-image:
+            radial-gradient(1px 1px at 10% 20%, rgba(255,255,255,0.8) 50%, transparent 50%),
+            radial-gradient(1px 1px at 30% 65%, rgba(255,255,255,0.6) 50%, transparent 50%),
+            radial-gradient(1px 1px at 50% 10%, rgba(255,255,255,0.7) 50%, transparent 50%),
+            radial-gradient(1px 1px at 70% 40%, rgba(255,255,255,0.5) 50%, transparent 50%),
+            radial-gradient(1px 1px at 90% 80%, rgba(255,255,255,0.6) 50%, transparent 50%),
+            radial-gradient(1.5px 1.5px at 15% 85%, rgba(255,255,255,0.9) 50%, transparent 50%),
+            radial-gradient(1px 1px at 55% 55%, rgba(255,255,255,0.4) 50%, transparent 50%),
+            radial-gradient(1px 1px at 80% 15%, rgba(255,255,255,0.7) 50%, transparent 50%);
+          background-size: 200px 200px;
+          animation: twinkle1 4s ease-in-out infinite alternate;
+        }
+        .stars-layer-2 {
+          background-image:
+            radial-gradient(1px 1px at 25% 35%, rgba(255,255,255,0.5) 50%, transparent 50%),
+            radial-gradient(1.5px 1.5px at 45% 75%, rgba(255,255,255,0.8) 50%, transparent 50%),
+            radial-gradient(1px 1px at 65% 25%, rgba(255,255,255,0.4) 50%, transparent 50%),
+            radial-gradient(1px 1px at 85% 60%, rgba(255,255,255,0.6) 50%, transparent 50%),
+            radial-gradient(1px 1px at 5% 50%, rgba(255,255,255,0.7) 50%, transparent 50%),
+            radial-gradient(1px 1px at 40% 90%, rgba(255,255,255,0.5) 50%, transparent 50%);
+          background-size: 300px 300px;
+          animation: twinkle2 6s ease-in-out infinite alternate;
+        }
+        .stars-layer-3 {
+          background-image:
+            radial-gradient(2px 2px at 20% 50%, rgba(255,255,255,1) 50%, transparent 50%),
+            radial-gradient(2px 2px at 60% 30%, rgba(255,255,255,0.9) 50%, transparent 50%),
+            radial-gradient(1.5px 1.5px at 75% 70%, rgba(255,255,255,0.8) 50%, transparent 50%);
+          background-size: 400px 400px;
+          animation: twinkle3 8s ease-in-out infinite alternate;
+        }
+        @keyframes twinkle1 {
+          0% { opacity: 0.6; }
+          100% { opacity: 1; }
+        }
+        @keyframes twinkle2 {
+          0% { opacity: 0.8; }
+          100% { opacity: 0.4; }
+        }
+        @keyframes twinkle3 {
+          0% { opacity: 0.5; }
+          100% { opacity: 1; }
+        }
+        .bubble-float {
+          animation: bubbleFloat 6s ease-in-out infinite;
+        }
+        .bubble-float:nth-child(2) { animation-duration: 7s; }
+        .bubble-float:nth-child(3) { animation-duration: 5.5s; }
+        .bubble-float:nth-child(4) { animation-duration: 8s; }
+        .bubble-float:nth-child(5) { animation-duration: 6.5s; }
+        .bubble-float:nth-child(6) { animation-duration: 7.5s; }
+        .bubble-float:nth-child(7) { animation-duration: 5s; }
+        .bubble-float:nth-child(8) { animation-duration: 6.8s; }
+        .bubble-float:nth-child(9) { animation-duration: 7.2s; }
+        @keyframes bubbleFloat {
+          0%, 100% { transform: translateY(0px); }
+          50% { transform: translateY(-12px); }
+        }
       `}</style>
     </div>
   );
