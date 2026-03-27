@@ -12,6 +12,14 @@ import artComfortImage from "@assets/WhatsApp Image 2025-07-31 at 18.58.49_0f453
 import tvImage from "@assets/IMG-20250730-WA0183_1753954982723.jpg";
 import gooseImage from "@assets/IMG-20250730-WA0184_1753946886350.jpg";
 import downloadImage from "@assets/download (1)_1753971201225.jpeg";
+import eyeImage from "@assets/eye.jpeg";
+import keralaImage from "@assets/kerala.jpeg";
+import mySpotImage from "@assets/my-spot.jpeg";
+import mistakeImage from "@assets/mistake.jpeg";
+import fishImage from "@assets/fish.jpeg";
+import streetLightImage from "@assets/street-light.jpeg";
+import tajMahalImage from "@assets/taj-mahal.jpeg";
+import phoneImage from "@assets/phone.jpeg";
 
 // ── Static data ──────────────────────────────────────────────────────────────
 
@@ -193,28 +201,37 @@ const workCategories: WorkCategory[] = [
 ];
 
 // 9 images for each face's 3x3 mosaic (reused across faces with different arrangements)
-const cubeImages = [
-  nightShiftPoster,
-  writingImage1,
-  writingImage2,
-  writingImage3,
-  keepItInMindImage,
-  surrealHandImage,
-  artComfortImage,
-  tvImage,
-  gooseImage,
-  communicationCollage,
-  downloadImage,
+// All available images for cube faces
+const allImages = [
+  nightShiftPoster,   // 0
+  writingImage1,      // 1
+  writingImage2,      // 2
+  writingImage3,      // 3
+  keepItInMindImage,  // 4
+  surrealHandImage,   // 5
+  artComfortImage,    // 6
+  tvImage,            // 7
+  gooseImage,         // 8
+  communicationCollage, // 9
+  downloadImage,      // 10
+  eyeImage,           // 11
+  keralaImage,        // 12
+  mySpotImage,        // 13
+  mistakeImage,       // 14
+  fishImage,          // 15
+  streetLightImage,   // 16
+  tajMahalImage,      // 17
+  phoneImage,         // 18
 ];
 
-// Each face gets a different slice/arrangement of the images
+// 6 faces x 9 blocks = 54, using 19 unique images with minimal repetition
 const faceImages = [
-  [cubeImages[0], cubeImages[1], cubeImages[2], cubeImages[3], cubeImages[4], cubeImages[5], cubeImages[6], cubeImages[7], cubeImages[8]],
-  [cubeImages[3], cubeImages[6], cubeImages[9], cubeImages[1], cubeImages[7], cubeImages[10], cubeImages[4], cubeImages[0], cubeImages[5]],
-  [cubeImages[5], cubeImages[8], cubeImages[1], cubeImages[10], cubeImages[2], cubeImages[7], cubeImages[9], cubeImages[3], cubeImages[6]],
-  [cubeImages[7], cubeImages[4], cubeImages[10], cubeImages[6], cubeImages[9], cubeImages[0], cubeImages[2], cubeImages[5], cubeImages[8]],
-  [cubeImages[9], cubeImages[2], cubeImages[5], cubeImages[8], cubeImages[0], cubeImages[3], cubeImages[1], cubeImages[10], cubeImages[4]],
-  [cubeImages[10], cubeImages[7], cubeImages[4], cubeImages[0], cubeImages[3], cubeImages[8], cubeImages[5], cubeImages[1], cubeImages[6]],
+  [allImages[11], allImages[12], allImages[0], allImages[13], allImages[14], allImages[1], allImages[15], allImages[16], allImages[17]],
+  [allImages[18], allImages[2], allImages[11], allImages[3], allImages[15], allImages[7], allImages[12], allImages[4], allImages[14]],
+  [allImages[5], allImages[17], allImages[8], allImages[16], allImages[6], allImages[13], allImages[9], allImages[18], allImages[3]],
+  [allImages[14], allImages[0], allImages[12], allImages[11], allImages[10], allImages[16], allImages[1], allImages[17], allImages[15]],
+  [allImages[7], allImages[13], allImages[6], allImages[18], allImages[2], allImages[5], allImages[8], allImages[11], allImages[9]],
+  [allImages[16], allImages[4], allImages[18], allImages[17], allImages[12], allImages[0], allImages[14], allImages[3], allImages[10]],
 ];
 
 // ── 3D Rubik's Cube ─────────────────────────────────────────────────────────
